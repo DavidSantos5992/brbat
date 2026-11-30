@@ -1,9 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { PointerEvent } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play } from "@phosphor-icons/react";
 import { batteryLines } from "@/lib/content";
+import { swipeDirection } from "@/lib/carousel";
 import { QuoteLink } from "./quote-link";
 
 export function Hero() {
@@ -12,6 +14,10 @@ export function Hero() {
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [hidden, setHidden] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const [dragX, setDragX] = useState(0);
+  const gesture = useRef<{ id: number; x: number; y: number; horizontal: boolean } | null>(null);
+  const suppressClick = useRef(false);
   const slide = batteryLines[active];
 
   useEffect(() => {
@@ -28,13 +34,51 @@ export function Hero() {
   }, []);
 
   useEffect(() => {
-    if (!autoPlay || hovered || focused || hidden) return;
+    if (!autoPlay || hovered || focused || hidden || dragging) return;
     const timer = window.setInterval(() => setActive((index) => (index + 1) % batteryLines.length), 7000);
     return () => window.clearInterval(timer);
-  }, [autoPlay, hovered, focused, hidden, active]);
+  }, [autoPlay, hovered, focused, hidden, active, dragging]);
 
   function move(direction: number) {
     setActive((index) => (index + direction + batteryLines.length) % batteryLines.length);
+  }
+
+  function resetDrag() {
+    gesture.current = null;
+    setDragging(false);
+    setDragX(0);
+  }
+
+  function startDrag(event: PointerEvent<HTMLDivElement>) {
+    if (!event.isPrimary || event.button !== 0 || gesture.current) return;
+    gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY, horizontal: false };
+    suppressClick.current = false;
+    setDragging(true);
+  }
+
+  function updateDrag(event: PointerEvent<HTMLDivElement>) {
+    const start = gesture.current;
+    if (!start || start.id !== event.pointerId) return;
+    const x = event.clientX - start.x;
+    const y = event.clientY - start.y;
+    if (!start.horizontal) {
+      if (Math.max(Math.abs(x), Math.abs(y)) < 8) return;
+      if (Math.abs(y) >= Math.abs(x)) { resetDrag(); return; }
+      start.horizontal = true;
+      suppressClick.current = true;
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
+    event.preventDefault();
+    setDragX(Math.max(-200, Math.min(200, x)));
+  }
+
+  function endDrag(event: PointerEvent<HTMLDivElement>) {
+    const start = gesture.current;
+    if (!start || start.id !== event.pointerId) return;
+    const direction = start.horizontal ? swipeDirection(event.clientX - start.x, event.clientY - start.y) : 0;
+    resetDrag();
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+    if (direction) move(direction);
   }
 
   return (
@@ -49,21 +93,32 @@ export function Hero() {
         if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
       }}
     >
-      <div className="hero-stage">
-        <div className="hero-images" aria-hidden="true">
-          {batteryLines.map((item, index) => (
-            <div key={item.application} className={`hero-image hero-image-${item.application} ${index === active ? "is-active" : ""}`}>
-              <Image src={item.image} alt="" fill sizes="(max-width: 767px) 100vw, 65vw" priority={index === 0} loading="eager" />
+      <div className={`hero-stage${dragging ? " is-dragging" : ""}`}
+        onPointerDown={startDrag} onPointerMove={updateDrag} onPointerUp={endDrag}
+        onPointerCancel={resetDrag} onLostPointerCapture={resetDrag}
+        onPointerLeave={event => {
+          if (gesture.current?.id === event.pointerId && !gesture.current.horizontal) resetDrag();
+        }}
+        onDragStart={event => event.preventDefault()}
+        onClickCapture={event => {
+          if (suppressClick.current && event.detail > 0) { event.preventDefault(); event.stopPropagation(); }
+        }}>
+        <div className="hero-slide" style={{ transform: `translateX(${dragX}px)` }}>
+          <div className="hero-images" aria-hidden="true">
+            {batteryLines.map((item, index) => (
+              <div key={item.application} className={`hero-image hero-image-${item.application} ${index === active ? "is-active" : ""}`}>
+                <Image src={item.image} alt="" fill sizes="(max-width: 767px) 100vw, 65vw" priority={index === 0} loading="eager" />
+              </div>
+            ))}
+          </div>
+          <div className="container hero-content" aria-live={autoPlay && !focused ? "off" : "polite"} aria-atomic="true">
+            <div className="hero-copy" key={slide.application}>
+              <h1>{slide.title}</h1>
+              <p>{slide.description}</p>
+              <QuoteLink application={slide.application} className="button button-red">
+                {slide.cta} <ArrowUpRight size={20} weight="light" aria-hidden="true" />
+              </QuoteLink>
             </div>
-          ))}
-        </div>
-        <div className="container hero-content" aria-live={autoPlay && !focused ? "off" : "polite"} aria-atomic="true">
-          <div className="hero-copy" key={slide.application}>
-            <h1>{slide.title}</h1>
-            <p>{slide.description}</p>
-            <QuoteLink application={slide.application} className="button button-red">
-              {slide.cta} <ArrowUpRight size={20} weight="light" aria-hidden="true" />
-            </QuoteLink>
           </div>
         </div>
       </div>
