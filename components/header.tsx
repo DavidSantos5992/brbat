@@ -54,14 +54,12 @@ export function Header() {
           {open ? <X size={27} aria-hidden="true" /> : <List size={27} aria-hidden="true" />}
         </button>
       </div>
-      {open && (
-        <nav className="mobile-nav" id="mobile-navigation" aria-label="Navegação no celular">
+        <nav className={`mobile-nav${open ? " is-open" : ""}`} id="mobile-navigation" aria-label="Navegação no celular" aria-hidden={!open} inert={!open}>
           {links.map((link) => <a key={link.label} href={link.href} onClick={() => setOpen(false)}>{link.label}</a>)}
           <a className="button button-navy" href="/#cotacao" onClick={() => setOpen(false)}>
             Solicitar cotação <ArrowUpRight size={19} aria-hidden="true" />
           </a>
         </nav>
-      )}
     </header>
   );
 }
