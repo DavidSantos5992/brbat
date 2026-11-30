@@ -1,0 +1,16 @@
+.local-cart-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+}
+.local-cart-row .xoo-wsc-img-col { flex: 0 0 64px; }
+.local-cart-row .xoo-wsc-img-col img { width: 100%; height: auto; }
+.local-cart-controls { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
+.local-cart-controls input[type=number] { width: 74px; padding: 0 6px; }
+.local-cart-remove { border: 0; background: none; color: inherit; cursor: pointer; text-decoration: underline; padding: 2px; }
+.local-quote-form { max-width: 700px; margin: auto; padding: 30px 20px; }
+.local-quote-form label { display: grid; gap: 4px; margin: 0 0 14px; }
+.local-quote-summary { margin: 24px 0; }
+.local-quote-summary p { margin: 0 0 8px; }
+.local-quote-note { font-size: .9em; }

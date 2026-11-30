@@ -1,0 +1,110 @@
+.banner {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #103c6c url("/images/brands-banner.webp") center / cover no-repeat;
+  color: #fff;
+}
+
+.banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #003366c7 url("/images/brands-banner-overlay.webp") center / cover no-repeat;
+  opacity: .82;
+}
+
+.inner {
+  display: grid;
+  grid-template-columns: 370px minmax(0, 1fr);
+  align-items: center;
+  gap: 38px;
+  min-height: 505px;
+  padding-block: 56px;
+}
+
+.copy h1 {
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -.6px;
+}
+
+.copy p {
+  margin-top: 14px;
+  color: #fff;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.copy a {
+  width: 100%;
+  margin-top: 20px;
+}
+
+.batteries {
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 2.3;
+}
+
+.batteries img {
+  position: absolute;
+  height: auto;
+  filter: drop-shadow(0 16px 12px rgb(0 0 0 / 20%));
+}
+
+.pair {
+  left: -4%;
+  bottom: 7%;
+  width: 76%;
+}
+
+.brmax {
+  right: -3%;
+  bottom: 5%;
+  width: 40%;
+}
+
+.catalogIntro {
+  margin-bottom: 28px;
+}
+
+.catalogIntro p {
+  margin-top: 12px;
+}
+
+@media (max-width: 1199px) {
+  .inner {
+    grid-template-columns: minmax(280px, .8fr) minmax(0, 1.2fr);
+    gap: 24px;
+    min-height: 440px;
+  }
+}
+
+@media (max-width: 767px) {
+  .inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    padding-block: 40px 28px;
+  }
+
+  .copy {
+    max-width: 440px;
+  }
+
+  .copy h1 {
+    font-size: 32px;
+  }
+
+  .batteries {
+    width: 100%;
+    max-width: 550px;
+    margin-inline: auto;
+  }
+
+  .banner::before {
+    background-position: 60% center;
+  }
+}

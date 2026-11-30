@@ -1,0 +1,17 @@
+.local-catalog-pager button.jet-filters-pagination__link {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+.local-catalog-pager [aria-current="page"] { cursor: default; }
+.local-suggestions.dgwt-wcas-suggestions-wrapp {
+  display: block;
+  position: fixed;
+  z-index: 1000000000;
+  max-height: min(525px, 65vh);
+  overflow-y: auto;
+}
+.local-suggestions a:focus,
+.local-suggestions a:hover,
+.local-suggestions .dgwt-wcas-suggestion-selected { background: #f3f3f3; }
